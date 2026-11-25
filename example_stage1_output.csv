@@ -1,0 +1,3 @@
+﻿sample_id,chain,region,input_type,frame,aa_sequence,length_aa,theoretical_mass_da,theoretical_pi,gravy,status,error,count_A,count_C,count_D,count_E,count_F,count_G,count_H,count_I,count_K,count_L,count_M,count_N,count_P,count_Q,count_R,count_S,count_T,count_V,count_W,count_Y
+demo_pair,heavy,fragment,aa,,QACDEFGHIKLMNPQRW,17,2073.38,6.91,-0.865,ok,,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,0,0,0,1,0
+demo_pair,light,variable,aa,,RSTVWYACDEFGHI,14,1683.85,5.18,-0.214,ok,,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1

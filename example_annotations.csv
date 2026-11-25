@@ -1,0 +1,17 @@
+sample_id,chain,scheme,segment,start_aa,end_aa,source,expected_sequence
+demo_pair,heavy,DEMO,VARIABLE,2,15,synthetic_demo,ACDEFGHIKLMNPQ
+demo_pair,heavy,DEMO,FR1,2,3,synthetic_demo,AC
+demo_pair,heavy,DEMO,CDR1,4,5,synthetic_demo,DE
+demo_pair,heavy,DEMO,FR2,6,7,synthetic_demo,FG
+demo_pair,heavy,DEMO,CDR2,8,9,synthetic_demo,HI
+demo_pair,heavy,DEMO,FR3,10,11,synthetic_demo,KL
+demo_pair,heavy,DEMO,CDR3,12,13,synthetic_demo,MN
+demo_pair,heavy,DEMO,FR4,14,15,synthetic_demo,PQ
+demo_pair,light,DEMO,VARIABLE,1,14,synthetic_demo,RSTVWYACDEFGHI
+demo_pair,light,DEMO,FR1,1,2,synthetic_demo,RS
+demo_pair,light,DEMO,CDR1,3,4,synthetic_demo,TV
+demo_pair,light,DEMO,FR2,5,6,synthetic_demo,WY
+demo_pair,light,DEMO,CDR2,7,8,synthetic_demo,AC
+demo_pair,light,DEMO,FR3,9,10,synthetic_demo,DE
+demo_pair,light,DEMO,CDR3,11,12,synthetic_demo,FG
+demo_pair,light,DEMO,FR4,13,14,synthetic_demo,HI
