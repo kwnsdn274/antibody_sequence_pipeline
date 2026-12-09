@@ -1,67 +1,65 @@
 # Antibody Sequence Pipeline
 
-항체의 중쇄·경쇄 서열 특성을 계산하고, **제공된 구간 주석**을 이용해 CDR과 프레임워크를 추출한 뒤, **기존 PDB 구조**의 잔기 번호에 연결하는 학습용 Python 프로젝트입니다. CDR 경계를 자동으로 찾거나 구조·항원·결합 강도를 예측하지 않습니다. 동봉 예제와 테스트는 가상 데이터에 기반합니다.
+항체 서열의 물성을 계산하고, 기존 주석에 따라 CDR·FR의 위치와 서열을 정리하는 Python 명령줄 도구입니다. 필요하면 기존 구조 파일의 잔기 번호에 연결할 수 있습니다. CDR 경계, 구조 또는 항원 결합은 예측하지 않습니다.
 
-## 빠른 실행
+## 설치
 
-Python 3 표준 라이브러리만 사용합니다. 저장소 파일을 내려받고 `README.md`가 있는 폴더에서 실행하세요. Windows에서 `python`이 인식되지 않으면 `py`를 사용하세요.
+Python 3.10 이상이 필요합니다. 압축을 푼 뒤 이 README가 있는 폴더에서 실행합니다.
 
-```bash
-python run_pipeline.py example_regions_input.csv example_annotations.csv example_structure.pdb demo_results --sample-id demo_pair --heavy-chain H --light-chain L
-python -m unittest -v
+```sh
+python -m pip install -r requirements.txt
 ```
 
-| `demo_results` 안의 파일 | 한 행이 나타내는 것 | 예제 행 수 |
-|---|---|---:|
-| `01_properties.csv` | 입력 사슬 하나: 서열, 길이, 조성, 이론적 분자량·pI·평균 소수성 | 2 |
-| `02_regions.csv` | 구간 하나: 가변 영역·CDR·프레임워크의 위치, 서열, 주석 출처 | 16 |
-| `03_structure_map.csv` | 잔기 하나: 입력 서열 위치와 PDB 사슬·잔기 번호의 대응 | 28 |
+Windows에서 `python` 명령이 인식되지 않으면, 아래 명령의 `python`을 `py`로 바꿔 실행하세요.
 
-`example_`으로 시작하는 입력과 출력은 재현용 예제·테스트 기준입니다. `demo_results`는 출력할 **새 폴더**입니다. 재실행할 때는 폴더 이름을 바꾸세요.
+비교표 외에 PNG도 만들려면 `python -m pip install -r requirements-viz.txt`를 추가로 실행합니다.
 
-## 내 데이터 준비
+## 가상 예제로 실행
 
-```bash
-python create_input_templates.py my_inputs --sample-id my_sample
+`DEMO1`과 `examples/synthetic.pdb`는 동작 확인용 가상 자료이며 실제 PDB/SAbDab 레코드가 아닙니다. `DEMO` 역시 실제 주석 표준이 아닙니다.
+
+```sh
+python import_sabdab.py examples/synthetic_summary.csv DEMO1 demo_input --scheme DEMO
+python stage1_properties.py demo_input/sequences.csv demo_properties.csv
+python stage2_regions.py demo_properties.csv demo_input/annotations.csv demo_regions.csv
+python stage3_structure.py demo_regions.csv examples/synthetic.pdb demo_mapping.csv --sample DEMO1 --heavy-chain H --light-chain L
+python visualize_regions.py demo_report demo_regions.csv --table-only
 ```
 
-`my_inputs` 아래에 `sequences.csv`와 `annotations.csv`가 생성됩니다. 한 사슬만 준비하려면 `--chains heavy` 또는 `--chains light`를 추가하세요. 생성기는 열과 기본 행만 만들며 실제 서열과 구간 경계는 직접 채워야 합니다.
+정상 결과: **서열 2행 → 구간 16행 → 구조 매핑 28행**. `demo_report/cdr_comparison.csv`에는 CDR 6행이 들어갑니다. 중쇄는 `DE`, `HI`, `MN`, 경쇄는 `TV`, `AC`, `FG`입니다.
 
-### `sequences.csv` — 한 행에 한 사슬
+Stage 1은 입력 서열의 길이·조성·이론적 분자량·등전점·평균 소수성을 계산합니다. Stage 2는 사슬당 `VARIABLE` 1행, CDR 3행, FR 4행을 저장합니다. Stage 3은 선택 사항이며, 비교표·그림에는 **Stage 2 결과**를 사용합니다. 여러 표본을 비교하려면 같은 주석 기준의 구간 CSV를 명령 뒤에 추가합니다. PNG를 만들려면 새 출력 폴더를 지정하고 `--table-only`를 빼세요.
 
-쉼표로 구분한 UTF-8 CSV를 사용하세요. 같은 항체의 두 사슬에는 같은 `sample_id`를 쓰되 각 행의 `chain`을 `heavy`, `light`로 구분하세요.
+## 내 데이터로 실행
 
-```csv
-sample_id,chain,region,input_type,frame,sequence
+### 요약 CSV 변환
+
+UTF-8 쉼표 구분 CSV에 `PDB` 또는 `PDB_ID`, `Hchain`, `Lchain`, `VH`, `VL`, `CDR-H1`~`CDR-H3`, `CDR-L1`~`CDR-L3` 열이 필요합니다. 변환기의 두 번째 인자에는 파일명이 아닌 **해당 ID 열의 값**을 넣으세요. 후보가 여러 행이면 `--instance` 또는 `--heavy-chain`·`--light-chain`으로 좁힙니다. `--scheme`에는 원자료에서 확인한 주석 기준을 적습니다. 이 옵션은 라벨을 기록할 뿐 주석 기준을 변환하지 않습니다. `--sample`은 출력에 사용할 표본 이름을 바꿉니다.
+
+### 직접 입력
+
+```sh
+python make_template.py manual_input --sample MY_SAMPLE --chain heavy
 ```
 
-- `region`: 입력이 전체 사슬이면 `full`, 가변 영역만이면 `variable`, 일부 조각이면 `fragment`. Stage 2에는 필요한 가변 영역 전체가 입력에 있어야 합니다.
-- `input_type`, `frame`: 아미노산은 `aa`와 빈 `frame`, 정방향 코딩 DNA는 `dna`와 `1`, `2`, `3` 중 하나를 사용합니다. DNA는 사용할 읽는 틀이 알려져 있어야 하며 역상보 탐색이나 인트론 제거는 하지 않습니다.
-- `sequence`: 아미노산은 표준 20종 한 글자 코드, DNA는 `A/C/G/T`를 씁니다. FASTA 파일 자체는 입력할 수 없으므로 서열 부분만 옮기세요.
+`sequences.csv`에 서열을 채우세요. 중쇄·경쇄를 모두 입력할 때는 `--chain both`를 사용합니다.
 
-### `annotations.csv` — 한 행에 한 구간
+- `region`: 가변 영역은 `variable`, 전체 사슬은 `full`, 일부 구간은 `fragment`.
+- `input_type`: 아미노산은 `aa`로 두고 `frame`을 비웁니다. DNA를 입력할 때는 `dna`와 읽기 틀 `1`~`3`을 지정합니다. 읽기 틀 적용 뒤 길이는 3의 배수여야 합니다.
+- 물성만 계산하려면 `sequences.csv`로 Stage 1만 실행합니다.
+- 구간을 추출하려면 `annotations.csv`에 사슬별 `VARIABLE`, `CDR1`, `CDR2`, `CDR3`의 좌표와 `scheme`, `source`를 채웁니다. 좌표는 **입력 아미노산 서열의 첫 잔기를 1로 세고 양 끝을 포함**합니다. IMGT나 PDB 잔기 번호를 그대로 쓰지 않습니다.
+- FR은 비어 있는 행을 두는 대신 **행 자체를 생략**하면 자동 계산됩니다. 직접 넣은 FR은 덮어쓰지 않고 검증합니다. `expected_sequence`는 선택 항목이며 채우면 잘라낸 서열과 대조합니다. 주석이 없는 사슬은 Stage 2에서 건너뜁니다.
 
-```csv
-sample_id,chain,scheme,segment,start_aa,end_aa,source,expected_sequence
+### 구조 매핑과 오류 확인
+
+Stage 3에는 `.pdb`, `.cif` 또는 `.mmcif` 파일과 Stage 2 CSV를 사용합니다. `--sample`은 CSV의 `sample_id`, 사슬 옵션은 **구조 파일의 저자 사슬 ID**입니다. 좌표가 있는 구조 서열에서 입력 가변 영역이 정확히 한 번 일치해야 합니다. 사슬 ID·누락 잔기·서열 차이 때문에 실패하면 입력을 확인하거나 Stage 2 결과만 사용하세요.
+
+기존 출력 파일·폴더는 덮어쓰지 않습니다. 다시 실행할 때는 새 경로를 지정하세요. 각 명령의 인자는 `python 스크립트.py --help`로 확인할 수 있습니다.
+
+## 테스트와 예제 자료
+
+```sh
+python -m unittest -v test_pipeline
 ```
 
-- `sample_id`, `chain`은 서열 CSV와 동일해야 합니다. `scheme`은 경계 정의 기준, `source`는 그 출처입니다. 한 사슬에서 기준을 섞지 마세요.
-- 사슬마다 `VARIABLE` 1행과 `FR1 → CDR1 → FR2 → CDR2 → FR3 → CDR3 → FR4` 7행이 필요합니다. 일곱 구간은 빈틈과 겹침 없이 `VARIABLE`을 구성해야 합니다.
-- `start_aa`, `end_aa`는 **입력 아미노산 서열의 첫 글자부터 1로 세고 양 끝을 포함**합니다. DNA도 번역된 서열 기준입니다. IMGT 번호나 PDB 잔기 번호를 그대로 넣지 마세요. `expected_sequence`는 추출 결과 검증용 선택 열입니다.
-
-### 기존 구조 PDB와 실행 옵션
-
-```bash
-python run_pipeline.py my_inputs/sequences.csv my_inputs/annotations.csv structure.pdb my_results --sample-id my_sample --heavy-chain H --light-chain L
-```
-
-`H`와 `L`은 예시이므로 실제 PDB 사슬 ID로 바꾸세요. 한 사슬만 매핑하려면 해당 옵션만 사용하세요. `.pdb` 형식만 지원합니다(mmCIF 미지원). Stage 1·2는 입력 CSV 전체를 처리하고, Stage 3는 지정한 샘플의 선택한 사슬만 처리합니다. Stage 3는 첫 구조 모델에서 Cα가 기록된 잔기들을 읽고, 가변 영역 서열이 지정한 사슬에서 정확히 한 번 나타날 때만 매핑합니다.
-
-## 문제 해결
-
-- `File exists`: 기존 결과를 덮어쓰지 않습니다. 결과 폴더 이름을 바꾸세요.
-- `unannotated` / `error`: 해당 단계 CSV의 `status`, `error`를 확인하세요. 서열 오류나 주석 누락이 있으면 통합 실행은 그 단계에서 멈추고 이미 만든 CSV는 남깁니다.
-- `no exact VARIABLE match`: PDB 사슬 ID, 가변 영역 서열, 구조에 관측되지 않은 잔기가 있는지 확인하세요. 추측해서 매핑하지 않습니다.
-- 서열 CSV만 있다면 `python antibody_properties.py sequences.csv properties.csv`로 Stage 1만 실행할 수 있습니다.
-
-계산된 분자량·pI·평균 소수성은 입력 서열과 단순 모델에 기반하며 실측값이 아닙니다. 구조 매핑 결과 역시 실제 항원 접촉이나 결합을 뜻하지 않습니다.
+`examples/public_sequences.csv`는 공개 구조 9건에서 가져온 Stage 1용 입력이며, 출처는 `examples/public_sources.csv`에 있습니다. 이 CSV만으로 Stage 2·3을 실행할 수는 없습니다. 실제 자료에는 별도의 구간 주석과 구조 파일이 필요합니다.

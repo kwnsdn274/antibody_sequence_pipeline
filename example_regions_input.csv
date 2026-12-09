@@ -1,3 +1,0 @@
-sample_id,chain,region,input_type,frame,sequence
-demo_pair,heavy,fragment,aa,,QACDEFGHIKLMNPQRW
-demo_pair,light,variable,aa,,RSTVWYACDEFGHI
