@@ -1,0 +1,11 @@
+pdb_id,antibody,organism,construct,heavy_auth,light_auth,rcsb_entry,rcsb_fasta,structure_download,included
+1VFB,D1.3,Mus musculus,Fv,B,A,https://www.rcsb.org/structure/1VFB,https://www.rcsb.org/fasta/entry/1VFB/display,https://files.rcsb.org/download/1VFB.cif,sequence
+1VFA,D1.3,Mus musculus,Fv,B,A,https://www.rcsb.org/structure/1VFA,https://www.rcsb.org/fasta/entry/1VFA/display,https://files.rcsb.org/download/1VFA.cif,sequence
+1FDL,D1.3,Mus musculus,Fab,H,L,https://www.rcsb.org/structure/1FDL,https://www.rcsb.org/fasta/entry/1FDL/display,https://files.rcsb.org/download/1FDL.cif,sequence
+1JHL,D11.15,Mus musculus,Fv,H,L,https://www.rcsb.org/structure/1JHL,https://www.rcsb.org/fasta/entry/1JHL/display,https://files.rcsb.org/download/1JHL.cif,sequence
+1YQV,HyHEL-5,Mus musculus,Fab,H,L,https://www.rcsb.org/structure/1YQV,https://www.rcsb.org/fasta/entry/1YQV/display,https://files.rcsb.org/download/1YQV.cif,sequence
+3HFM,HyHEL-10,Mus musculus,Fab,H,L,https://www.rcsb.org/structure/3HFM,https://www.rcsb.org/fasta/entry/3HFM/display,https://files.rcsb.org/download/3HFM.cif,sequence
+1MLC,D44.1,Mus musculus,Fab,B;D,A;C,https://www.rcsb.org/structure/1MLC,https://www.rcsb.org/fasta/entry/1MLC/display,https://files.rcsb.org/download/1MLC.cif,sequence
+1HZH,Immunoglobulin, Homo sapiens,IgG,H;K,L;M,https://www.rcsb.org/structure/1HZH,https://www.rcsb.org/fasta/entry/1HZH/display,https://files.rcsb.org/download/1HZH.cif,sequence
+1IGT,MAB231,Mus musculus,IgG2a,B;D,A;C,https://www.rcsb.org/structure/1IGT,https://www.rcsb.org/fasta/entry/1IGT/display,https://files.rcsb.org/download/1IGT.cif,sequence
+4O4Y,2095-2,Oryctolagus cuniculus,Fab,,,https://www.rcsb.org/structure/4O4Y,https://www.rcsb.org/fasta/entry/4O4Y/display,https://files.rcsb.org/download/4O4Y.cif,link_only
