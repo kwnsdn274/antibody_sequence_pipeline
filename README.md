@@ -4,13 +4,17 @@
 
 ## 설치
 
-Python 3.10 이상이 필요합니다. 압축을 푼 뒤 이 README가 있는 폴더에서 실행합니다.
+**Python 3.10 이상**이 필요합니다. 이 README와 `.py` 파일이 있는 폴더에서 터미널을 여세요.
+
+Windows에서 `python` 명령이 인식되지 않으면, 아래 모든 명령의 `python`을 `py`로 바꿔 실행하세요. 설치와 실행에는 같은 Python 환경을 사용하세요.
 
 ```sh
+python --version
 python -m pip install -r requirements.txt
+python -c "import Bio; print(Bio.__version__)"
 ```
 
-Windows에서 `python` 명령이 인식되지 않으면, 아래 명령의 `python`을 `py`로 바꿔 실행하세요.
+`requirements.txt`를 설치하면 Stage 1·3에 필요한 **Biopython 1.84 이상, 2 미만**도 함께 설치됩니다.
 
 비교표 외에 PNG도 만들려면 `python -m pip install -r requirements-viz.txt`를 추가로 실행합니다.
 
@@ -34,7 +38,25 @@ Stage 1은 입력 서열의 길이·조성·이론적 분자량·등전점·평�
 
 ### 요약 CSV 변환
 
-UTF-8 쉼표 구분 CSV에 `PDB` 또는 `PDB_ID`, `Hchain`, `Lchain`, `VH`, `VL`, `CDR-H1`~`CDR-H3`, `CDR-L1`~`CDR-L3` 열이 필요합니다. 변환기의 두 번째 인자에는 파일명이 아닌 **해당 ID 열의 값**을 넣으세요. 후보가 여러 행이면 `--instance` 또는 `--heavy-chain`·`--light-chain`으로 좁힙니다. `--scheme`에는 원자료에서 확인한 주석 기준을 적습니다. 이 옵션은 라벨을 기록할 뿐 주석 기준을 변환하지 않습니다. `--sample`은 출력에 사용할 표본 이름을 바꿉니다.
+UTF-8 쉼표 구분 CSV에 다음 열이 필요합니다.
+
+| 구분 | 열 이름 |
+| --- | --- |
+| 구조 ID | `PDB` 또는 `PDB_ID` |
+| 중쇄 | `Hchain`, `VH`, `CDR-H1`, `CDR-H2`, `CDR-H3` |
+| 경쇄 | `Lchain`, `VL`, `CDR-L1`, `CDR-L2`, `CDR-L3` |
+
+변환기의 두 번째 인자에는 파일명이 아닌 **해당 ID 열의 값**을 넣으세요. 후보가 여러 행이면 `--instance` 또는 `--heavy-chain`·`--light-chain`으로 좁힙니다. `--scheme`에는 원자료에서 확인한 주석 기준을 적습니다. 이 옵션은 라벨을 기록할 뿐 주석 기준을 변환하지 않습니다. `--sample`은 출력에 사용할 표본 이름을 바꿉니다.
+
+예를 들어 CSV 파일명이 `summary_3HFM.csv`이고 원본 ID가 `pdb_00003hfm`이며, 원자료에서 IMGT 기준임을 확인했다면 다음과 같이 실행합니다.
+
+```sh
+python import_sabdab.py summary_3HFM.csv pdb_00003hfm inputs_3HFM --scheme IMGT --sample 3HFM
+python stage1_properties.py inputs_3HFM/sequences.csv 3HFM_properties.csv
+python stage2_regions.py 3HFM_properties.csv inputs_3HFM/annotations.csv 3HFM_regions.csv
+```
+
+`summary_3HFM.csv`는 직접 준비할 파일, `pdb_00003hfm`은 CSV에 적힌 검색 값, `3HFM`은 결과에 기록할 표본 이름입니다. 이 명령은 실제 자료의 입력 방식 예시이며, 이 배포에서 3HFM 전 과정을 검증했다는 뜻은 아닙니다.
 
 ### 직접 입력
 
@@ -55,6 +77,16 @@ python make_template.py manual_input --sample MY_SAMPLE --chain heavy
 Stage 3에는 `.pdb`, `.cif` 또는 `.mmcif` 파일과 Stage 2 CSV를 사용합니다. `--sample`은 CSV의 `sample_id`, 사슬 옵션은 **구조 파일의 저자 사슬 ID**입니다. 좌표가 있는 구조 서열에서 입력 가변 영역이 정확히 한 번 일치해야 합니다. 사슬 ID·누락 잔기·서열 차이 때문에 실패하면 입력을 확인하거나 Stage 2 결과만 사용하세요.
 
 기존 출력 파일·폴더는 덮어쓰지 않습니다. 다시 실행할 때는 새 경로를 지정하세요. 각 명령의 인자는 `python 스크립트.py --help`로 확인할 수 있습니다.
+
+## 자주 겪는 오류
+
+| 메시지 또는 증상 | 확인할 것 |
+| --- | --- |
+| `0행 일치` | 두 번째 인자가 CSV 파일명이 아닌 `PDB` 또는 `PDB_ID` 열의 실제 값인지 확인하세요. `3HFM`과 `pdb_00003hfm`은 다른 검색 값입니다. |
+| `정상 Stage 2 구간 8개가 필요합니다` | Stage 3에 Stage 2 결과를 넣었는지, `--sample`이 CSV의 `sample_id`와 일치하는지 확인하세요. |
+| `구조 사슬 … 없음` | 입력 구조 파일의 저자 사슬 ID를 확인하세요. 가상 예제의 `H`, `L`을 다른 구조에 그대로 적용하지 마세요. |
+| Windows 앱 제어가 `ccealign`을 차단 | Biopython이 설치되어 있어도 Windows가 `Bio.PDB`의 구성 파일 로딩을 차단할 수 있습니다. 단순 미설치와는 다릅니다. 구조 매핑은 건너뛰고 Stage 2 결과로 비교표를 만들 수 있습니다. |
+| `File exists` | 기존 파일이나 폴더는 덮어쓰지 않습니다. 새 출력 이름으로 실행하세요. |
 
 ## 테스트와 예제 자료
 
